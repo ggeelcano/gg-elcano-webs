@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>G&G Elcano — Webs que venden</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { overflow-x: hidden; background: #0a0a0a; color: #fff; font-family: 'Inter', sans-serif; }
+  body { cursor: none; }
+
+  /* Custom cursor */
+  .cursor { position: fixed; width: 12px; height: 12px; background: #ff3d00; border-radius: 50%; pointer-events: none; z-index: 9999; mix-blend-mode: difference; transition: transform 0.15s ease; }
+  .cursor-outline { position: fixed; width: 40px; height: 40px; border: 1.5px solid rgba(255,61,0,0.4); border-radius: 50%; pointer-events: none; z-index: 9998; transition: all 0.25s ease-out; }
+
+  /* Nav */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 24px 48px; display: flex; justify-content: space-between; align-items: center; background: rgba(10,10,10,0.6); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .logo { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: -0.5px; display: flex; align-items: center; gap: 10px; }
+  .logo-dot { width: 10px; height: 10px; background: #ff3d00; border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: 0.6; } }
+  .nav-links { display: flex; gap: 36px; align-items: center; }
+  .nav-links a { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+  .nav-links a:hover { color: #fff; }
+  .nav-cta { background: #ff3d00; color: #fff !important; padding: 10px 22px; border-radius: 40px; font-weight: 600 !important; transition: all 0.2s; }
+  .nav-cta:hover { background: #ff5722; transform: translateY(-1px); }
+
+  /* Hero */
+  .hero { position: relative; min-height: 100vh; display: flex; align-items: center; padding: 120px 48px 80px; overflow: hidden; }
+  #hero-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+  .hero-content { position: relative; z-index: 2; max-width: 1300px; margin: 0 auto; width: 100%; display: grid; grid-template-columns: 1.1fr 1fr; gap: 60px; align-items: center; }
+  .hero-left { }
+  .trust-badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 40px; font-size: 13px; margin-bottom: 28px; color: rgba(255,255,255,0.8); }
+  .trust-badge .dot { width: 6px; height: 6px; background: #22c55e; border-radius: 50%; box-shadow: 0 0 12px #22c55e; }
+
+  h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(48px, 6.5vw, 92px); font-weight: 700; line-height: 0.95; letter-spacing: -3px; margin-bottom: 28px; }
+  h1 .accent { color: #ff3d00; font-style: italic; font-weight: 500; }
+  .hero-sub { font-size: 19px; line-height: 1.55; color: rgba(255,255,255,0.65); max-width: 540px; margin-bottom: 40px; font-weight: 400; }
+  .hero-ctas { display: flex; gap: 14px; align-items: center; margin-bottom: 48px; }
+  .btn-primary { background: #ff3d00; color: #fff; padding: 16px 32px; border-radius: 40px; font-weight: 600; font-size: 15px; border: none; cursor: none; transition: all 0.25s; display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+  .btn-primary:hover { background: #fff; color: #0a0a0a; transform: translateY(-2px); box-shadow: 0 20px 40px rgba(255,61,0,0.3); }
+  .btn-primary svg { transition: transform 0.2s; }
+  .btn-primary:hover svg { transform: translateX(4px); }
+  .btn-ghost { background: transparent; color: #fff; padding: 16px 28px; border-radius: 40px; font-weight: 500; font-size: 15px; border: 1px solid rgba(255,255,255,0.2); cursor: none; transition: all 0.25s; text-decoration: none; }
+  .btn-ghost:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.4); }
+
+  .hero-stats { display: flex; gap: 48px; padding-top: 32px; border-top: 1px solid rgba(255,255,255,0.08); }
+  .stat { }
+  .stat-num { font-family: 'Space Grotesk', sans-serif; font-size: 36px; font-weight: 700; color: #fff; line-height: 1; margin-bottom: 6px; }
+  .stat-num .suffix { color: #ff3d00; }
+  .stat-label { font-size: 13px; color: rgba(255,255,255,0.5); font-weight: 500; }
+
+  .hero-right { position: relative; height: 560px; }
+  #device-canvas { width: 100%; height: 100%; }
+
+  /* Floating cards */
+  .float-card { position: absolute; background: rgba(20,20,20,0.85); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 14px 18px; display: flex; align-items: center; gap: 12px; font-size: 13px; z-index: 3; box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+  .float-card .icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .float-card.fc1 { top: 15%; right: -5%; }
+  .float-card.fc1 .icon { background: rgba(34,197,94,0.15); color: #22c55e; }
+  .float-card.fc2 { bottom: 20%; left: -8%; }
+  .float-card.fc2 .icon { background: rgba(255,61,0,0.15); color: #ff3d00; }
+  .float-card strong { display: block; font-weight: 600; margin-bottom: 2px; }
+  .float-card span { color: rgba(255,255,255,0.6); font-size: 11px; }
+
+  /* Marquee */
+  .marquee { overflow: hidden; padding: 40px 0; border-top: 1px solid rgba(255,255,255,0.06); border-bottom: 1px solid rgba(255,255,255,0.06); background: #0a0a0a; }
+  .marquee-track { display: flex; gap: 60px; animation: scroll 40s linear infinite; white-space: nowrap; }
+  .marquee-item { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 500; color: rgba(255,255,255,0.4); display: flex; align-items: center; gap: 60px; }
+  .marquee-item::after { content: '●'; color: #ff3d00; }
+  @keyframes scroll { to { transform: translateX(-50%); } }
+
+  /* Section base */
+  section { padding: 140px 48px; position: relative; }
+  .container { max-width: 1300px; margin: 0 auto; }
+  .section-label { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 600; color: #ff3d00; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 20px; }
+  .section-label::before { content: ''; width: 30px; height: 1px; background: #ff3d00; }
+  h2 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(36px, 5vw, 68px); font-weight: 700; line-height: 1; letter-spacing: -2px; margin-bottom: 24px; max-width: 900px; }
+  h2 .accent { color: #ff3d00; font-style: italic; font-weight: 500; }
+  .section-sub { font-size: 19px; color: rgba(255,255,255,0.6); max-width: 640px; line-height: 1.55; margin-bottom: 80px; }
+
+  /* Problem section */
+  .problem { background: #0a0a0a; position: relative; }
+  .problem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .problem-card { padding: 36px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 24px; transition: all 0.4s; position: relative; overflow: hidden; }
+  .problem-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,61,0,0.6), transparent); opacity: 0; transition: opacity 0.4s; }
+  .problem-card:hover { border-color: rgba(255,61,0,0.3); background: rgba(255,61,0,0.03); transform: translateY(-4px); }
+  .problem-card:hover::before { opacity: 1; }
+  .problem-card .num { font-family: 'Space Grotesk', sans-serif; font-size: 14px; color: rgba(255,61,0,0.8); font-weight: 600; margin-bottom: 24px; letter-spacing: 1px; }
+  .problem-card h3 { font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; margin-bottom: 14px; letter-spacing: -0.5px; }
+  .problem-card p { font-size: 15px; color: rgba(255,255,255,0.6); line-height: 1.6; }
+
+  /* Process */
+  .process { background: #000; }
+  .process-timeline { position: relative; }
+  .process-step { display: grid; grid-template-columns: 120px 1fr 1fr; gap: 60px; padding: 60px 0; border-bottom: 1px solid rgba(255,255,255,0.06); align-items: center; position: relative; }
+  .process-step:last-child { border-bottom: none; }
+  .step-num { font-family: 'Space Grotesk', sans-serif; font-size: 72px; font-weight: 600; color: rgba(255,61,0,0.9); line-height: 1; letter-spacing: -4px; }
+  .step-title { font-family: 'Space Grotesk', sans-serif; font-size: 36px; font-weight: 600; letter-spacing: -1px; }
+  .step-desc { color: rgba(255,255,255,0.6); font-size: 16px; line-height: 1.6; }
+
+  /* Sectores */
+  .sectores { background: #0a0a0a; }
+  .sectores-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .sector-card { aspect-ratio: 1; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 20px; padding: 28px; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.3s; cursor: none; position: relative; overflow: hidden; }
+  .sector-card::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,61,0,0.15), transparent 40%); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+  .sector-card:hover { border-color: rgba(255,61,0,0.3); transform: translateY(-3px); }
+  .sector-card:hover::after { opacity: 1; }
+  .sector-icon { font-size: 32px; }
+  .sector-name { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600; letter-spacing: -0.5px; }
+  .sector-stat { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 6px; }
+
+  /* CTA final */
+  .cta-final { background: linear-gradient(180deg, #0a0a0a 0%, #1a0a00 100%); text-align: center; padding: 180px 48px; position: relative; overflow: hidden; }
+  #cta-canvas { position: absolute; inset: 0; opacity: 0.4; }
+  .cta-final .container { position: relative; z-index: 2; }
+  .cta-final h2 { margin: 0 auto 24px; }
+  .cta-final .section-sub { margin: 0 auto 50px; }
+  .cta-big { display: inline-flex; align-items: center; gap: 14px; background: #ff3d00; color: #fff; padding: 22px 44px; border-radius: 60px; font-size: 18px; font-weight: 600; text-decoration: none; transition: all 0.3s; box-shadow: 0 20px 60px rgba(255,61,0,0.4); }
+  .cta-big:hover { background: #fff; color: #0a0a0a; transform: translateY(-3px) scale(1.02); }
+  .cta-contact { margin-top: 40px; display: flex; gap: 32px; justify-content: center; font-size: 14px; color: rgba(255,255,255,0.5); }
+  .cta-contact a { color: rgba(255,255,255,0.8); text-decoration: none; transition: color 0.2s; }
+  .cta-contact a:hover { color: #ff3d00; }
+
+  /* Footer */
+  footer { padding: 48px; text-align: center; border-top: 1px solid rgba(255,255,255,0.06); color: rgba(255,255,255,0.4); font-size: 13px; }
+
+  /* Reveal animation */
+  .reveal { opacity: 0; transform: translateY(40px); }
+
+  @media (max-width: 900px) {
+    body { cursor: auto; }
+    .cursor, .cursor-outline { display: none; }
+    nav { padding: 18px 24px; }
+    .nav-links a:not(.nav-cta) { display: none; }
+    .hero { padding: 100px 24px 60px; }
+    .hero-content { grid-template-columns: 1fr; gap: 40px; }
+    .hero-right { height: 300px; }
+    .float-card.fc1, .float-card.fc2 { position: relative; top: auto; right: auto; bottom: auto; left: auto; display: none; }
+    .hero-stats { flex-wrap: wrap; gap: 24px; }
+    section { padding: 80px 24px; }
+    .problem-grid { grid-template-columns: 1fr; }
+    .process-step { grid-template-columns: 60px 1fr; gap: 20px; padding: 40px 0; }
+    .step-num { font-size: 40px; }
+    .step-title { font-size: 24px; grid-column: 2; }
+    .step-desc { grid-column: 2; }
+    .sectores-grid { grid-template-columns: repeat(2, 1fr); }
+    .cta-contact { flex-direction: column; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor"></div>
+<div class="cursor-outline"></div>
+
+<nav>
+  <div class="logo"><span class="logo-dot"></span>G&G Elcano</div>
+  <div class="nav-links">
+    <a href="#problema">Problema</a>
+    <a href="#proceso">Proceso</a>
+    <a href="#sectores">Sectores</a>
+    <a href="#contacto" class="nav-cta">Quiero mi web</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-left">
+      <div class="trust-badge reveal"><span class="dot"></span>Trabajando con negocios locales en Bizkaia</div>
+      <h1 class="reveal">Webs que <span class="accent">venden</span><br/>para negocios<br/>que ya funcionan.</h1>
+      <p class="hero-sub reveal">No es una web más. Tu negocio lleva años funcionando sin ella — demostremos en 48 horas cuánto te está costando seguir así.</p>
+      <div class="hero-ctas reveal">
+        <a href="#contacto" class="btn-primary">Ver demo de mi negocio
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+        <a href="#proceso" class="btn-ghost">Cómo funciona</a>
+      </div>
+      <div class="hero-stats reveal">
+        <div class="stat"><div class="stat-num" data-count="499"><span class="suffix">0</span></div><div class="stat-label">Negocios analizados</div></div>
+        <div class="stat"><div class="stat-num" data-count="48"><span class="suffix">h</span></div><div class="stat-label">Demo gratis lista</div></div>
+        <div class="stat"><div class="stat-num" data-count="40"><span class="suffix">+</span></div><div class="stat-label">Plantillas por sector</div></div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <canvas id="device-canvas"></canvas>
+      <div class="float-card fc1">
+        <div class="icon">↗</div>
+        <div><strong>+142% visitas</strong><span>Taller Bilbao · Mes 1</span></div>
+      </div>
+      <div class="float-card fc2">
+        <div class="icon">★</div>
+        <div><strong>4.9 valoración</strong><span>Reseñas sincronizadas</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee">
+  <div class="marquee-track">
+    <div class="marquee-item">Hostelería</div>
+    <div class="marquee-item">Talleres</div>
+    <div class="marquee-item">Gestorías</div>
+    <div class="marquee-item">Peluquerías</div>
+    <div class="marquee-item">Clínicas</div>
+    <div class="marquee-item">Inmobiliarias</div>
+    <div class="marquee-item">Tiendas</div>
+    <div class="marquee-item">Consultorías</div>
+    <div class="marquee-item">Hostelería</div>
+    <div class="marquee-item">Talleres</div>
+    <div class="marquee-item">Gestorías</div>
+    <div class="marquee-item">Peluquerías</div>
+    <div class="marquee-item">Clínicas</div>
+    <div class="marquee-item">Inmobiliarias</div>
+    <div class="marquee-item">Tiendas</div>
+    <div class="marquee-item">Consultorías</div>
+  </div>
+</div>
+
+<section id="problema" class="problem">
+  <div class="container">
+    <div class="section-label">El problema</div>
+    <h2 class="reveal">Sin web, tu negocio <span class="accent">desaparece</span> cuando alguien te busca en Google.</h2>
+    <p class="section-sub reveal">El 76% de personas que buscan un negocio local, no entra si no tiene web decente. Lo hemos medido en 499 negocios de Bizkaia.</p>
+    <div class="problem-grid">
+      <div class="problem-card reveal">
+        <div class="num">01 / INVISIBLE</div>
+        <h3>No apareces en Google</h3>
+        <p>Sin web propia, Google Maps y listados rellenan el hueco. Tu competencia con web se lleva las llamadas que te correspondían.</p>
+      </div>
+      <div class="problem-card reveal">
+        <div class="num">02 / DESCONFIANZA</div>
+        <h3>El cliente duda antes de llamar</h3>
+        <p>Ver una web profesional, fotos reales del negocio y valoraciones convierte un clic en una visita. Una ficha vacía, no.</p>
+      </div>
+      <div class="problem-card reveal">
+        <div class="num">03 / OPORTUNIDAD</div>
+        <h3>Tus reseñas no trabajan para ti</h3>
+        <p>Tienes 4,7 estrellas y 120 reseñas. Sin web que las muestre, ese activo se queda enterrado en Google Maps.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="proceso" class="process">
+  <div class="container">
+    <div class="section-label">El proceso</div>
+    <h2 class="reveal">De <span class="accent">cero a web viva</span> en 7 días.</h2>
+    <p class="section-sub reveal">Sin reuniones infinitas. Sin briefings de 40 páginas. Ves la demo antes de pagar un euro.</p>
+    <div class="process-timeline">
+      <div class="process-step reveal">
+        <div class="step-num">01</div>
+        <div class="step-title">Analizamos tu negocio</div>
+        <div class="step-desc">Sacamos fotos reales, reseñas, datos de Google Maps y tu sector. Sin llamarte. Sin molestarte.</div>
+      </div>
+      <div class="process-step reveal">
+        <div class="step-num">02</div>
+        <div class="step-title">Te mandamos la demo</div>
+        <div class="step-desc">En 48 horas recibes un enlace con tu web ya hecha. Es tuya si la quieres. No hay compromiso.</div>
+      </div>
+      <div class="process-step reveal">
+        <div class="step-num">03</div>
+        <div class="step-title">Ajustamos lo que pidas</div>
+        <div class="step-desc">Una llamada de 15 minutos. Retocamos textos, fotos, colores. Nos cuentas lo que hace único a tu negocio.</div>
+      </div>
+      <div class="process-step reveal">
+        <div class="step-num">04</div>
+        <div class="step-title">La publicamos</div>
+        <div class="step-desc">Dominio, hosting, SSL, Google Business, SEO local. Todo conectado. Solo te llegan los clientes.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sectores" class="sectores">
+  <div class="container">
+    <div class="section-label">Sectores</div>
+    <h2 class="reveal">Plantillas <span class="accent">pensadas</span> para tu tipo de negocio.</h2>
+    <p class="section-sub reveal">40 plantillas específicas por sector. Nada genérico. Estructura, tono y llamadas a la acción probadas.</p>
+    <div class="sectores-grid">
+      <div class="sector-card reveal"><div class="sector-icon">🍽️</div><div><div class="sector-name">Hostelería</div><div class="sector-stat">12 plantillas · Reservas online</div></div></div>
+      <div class="sector-card reveal"><div class="sector-icon">🔧</div><div><div class="sector-name">Talleres</div><div class="sector-stat">8 plantillas · Citas directas</div></div></div>
+      <div class="sector-card reveal"><div class="sector-icon">💼</div><div><div class="sector-name">Gestorías</div><div class="sector-stat">6 plantillas · Captación B2B</div></div></div>
+      <div class="sector-card reveal"><div class="sector-icon">✂️</div><div><div class="sector-name">Peluquerías</div><div class="sector-stat">5 plantillas · Reservas</div></div></div>
+      <div class="sector-card reveal"><div class="sector-icon">🏥</div><div><div class="sector-name">Clínicas</div><div class="sector-stat">4 plantillas · Agenda</div></div></div>
+      <div class="sector-card reveal"><div class="sector-icon">🏠</div><div><div class="sector-name">Inmobiliarias</div><div class="sector-stat">3 plantillas · Catálogo</div></div></div>
+      <div class="sector-card reveal"><div class="sector-icon">🛍️</div><div><div class="sector-name">Comercio</div><div class="sector-stat">2 plantillas · Escaparate</div></div></div>
+      <div class="sector-card reveal"><div class="sector-icon">⚡</div><div><div class="sector-name">A medida</div><div class="sector-stat">Tu sector no está · la hacemos</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="contacto" class="cta-final">
+  <canvas id="cta-canvas"></canvas>
+  <div class="container">
+    <div class="section-label" style="justify-content: center;">Última parada</div>
+    <h2 class="reveal">¿Vemos cómo <span class="accent">sería</span><br/>la web de tu negocio?</h2>
+    <p class="section-sub reveal">Gratis. En 48 horas. Sin llamarte hasta que tú digas cuándo.</p>
+    <a href="mailto:info@ggelcano.com?subject=Quiero mi demo web" class="cta-big reveal">Pedir mi demo gratis
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+    </a>
+    <div class="cta-contact">
+      <div>📞 <a href="tel:+34944000000">94 400 00 00</a></div>
+      <div>✉️ <a href="mailto:info@ggelcano.com">info@ggelcano.com</a></div>
+      <div>📍 Bizkaia — presencial si lo necesitas</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  G&G Elcano · Webs para negocios locales en Bizkaia · Hecho con 🔥 en Bilbao
+</footer>
+
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Cursor
+  const cursor = document.querySelector('.cursor');
+  const outline = document.querySelector('.cursor-outline');
+  document.addEventListener('mousemove', (e) => {
+    gsap.to(cursor, { x: e.clientX - 6, y: e.clientY - 6, duration: 0.1 });
+    gsap.to(outline, { x: e.clientX - 20, y: e.clientY - 20, duration: 0.25 });
+  });
+  document.querySelectorAll('a, button, .sector-card').forEach(el => {
+    el.addEventListener('mouseenter', () => gsap.to(outline, { scale: 1.8, borderColor: 'rgba(255,61,0,0.8)', duration: 0.2 }));
+    el.addEventListener('mouseleave', () => gsap.to(outline, { scale: 1, borderColor: 'rgba(255,61,0,0.4)', duration: 0.2 }));
+  });
+
+  // ========== HERO 3D: Floating wireframes being built ==========
+  (() => {
+    const canvas = document.getElementById('hero-canvas');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200);
+    camera.position.set(0, 0, 22);
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    // Multiple floating wireframe "web pages" at different depths
+    const wireframes = [];
+    const wireframeCount = 8;
+
+    function buildWireframe(scale = 1) {
+      const group = new THREE.Group();
+      const mat = new THREE.LineBasicMaterial({ color: 0xff3d00, transparent: true, opacity: 0.35 });
+      const matDim = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.08 });
+
+      // Outer frame
+      const frameGeo = new THREE.BufferGeometry();
+      const w = 5 * scale, h = 3.2 * scale;
+      frameGeo.setAttribute('position', new THREE.Float32BufferAttribute([
+        -w/2,-h/2,0,  w/2,-h/2,0,  w/2,h/2,0,  -w/2,h/2,0,  -w/2,-h/2,0
+      ], 3));
+      group.add(new THREE.Line(frameGeo, mat));
+
+      // Header bar
+      const headerY = h/2 - 0.3 * scale;
+      const headerGeo = new THREE.BufferGeometry();
+      headerGeo.setAttribute('position', new THREE.Float32BufferAttribute([-w/2, headerY, 0, w/2, headerY, 0], 3));
+      group.add(new THREE.Line(headerGeo, mat));
+
+      // Nav dots (like browser buttons)
+      for (let i = 0; i < 3; i++) {
+        const dotGeo = new THREE.CircleGeometry(0.06 * scale, 12);
+        const dotMat = new THREE.MeshBasicMaterial({ color: [0xff5f57, 0xfebc2e, 0x28c840][i], transparent: true, opacity: 0.7 });
+        const dot = new THREE.Mesh(dotGeo, dotMat);
+        dot.position.set(-w/2 + 0.25 * scale + i * 0.25 * scale, h/2 - 0.15 * scale, 0.01);
+        group.add(dot);
+      }
+
+      // Hero block (big)
+      const heroRect = new THREE.BufferGeometry();
+      const hx1 = -w/2 + 0.3 * scale, hx2 = w/2 - 0.3 * scale;
+      const hy1 = headerY - 0.3 * scale, hy2 = hy1 - 1.1 * scale;
+      heroRect.setAttribute('position', new THREE.Float32BufferAttribute([
+        hx1,hy1,0, hx2,hy1,0, hx2,hy2,0, hx1,hy2,0, hx1,hy1,0
+      ], 3));
+      group.add(new THREE.Line(heroRect, matDim));
+
+      // Title lines inside hero
+      for (let i = 0; i < 2; i++) {
+        const lg = new THREE.BufferGeometry();
+        const y = hy1 - 0.3 * scale - i * 0.22 * scale;
+        lg.setAttribute('position', new THREE.Float32BufferAttribute([hx1 + 0.2 * scale, y, 0.01, hx1 + (1.2 - i*0.3) * scale, y, 0.01], 3));
+        group.add(new THREE.Line(lg, mat));
+      }
+
+      // CTA button
+      const btnGeo = new THREE.BufferGeometry();
+      const bx1 = hx1 + 0.2 * scale, bx2 = bx1 + 0.8 * scale;
+      const by1 = hy2 + 0.35 * scale, by2 = hy2 + 0.1 * scale;
+      btnGeo.setAttribute('position', new THREE.Float32BufferAttribute([
+        bx1,by1,0, bx2,by1,0, bx2,by2,0, bx1,by2,0, bx1,by1,0
+      ], 3));
+      group.add(new THREE.Line(btnGeo, mat));
+
+      // Card grid (3 cards)
+      const cy1 = hy2 - 0.2 * scale, cy2 = cy1 - 0.8 * scale;
+      for (let i = 0; i < 3; i++) {
+        const cx1 = hx1 + i * ((hx2 - hx1) / 3);
+        const cx2 = cx1 + ((hx2 - hx1) / 3) - 0.1 * scale;
+        const cg = new THREE.BufferGeometry();
+        cg.setAttribute('position', new THREE.Float32BufferAttribute([
+          cx1,cy1,0, cx2,cy1,0, cx2,cy2,0, cx1,cy2,0, cx1,cy1,0
+        ], 3));
+        group.add(new THREE.Line(cg, matDim));
+        // Card accent line
+        const accent = new THREE.BufferGeometry();
+        accent.setAttribute('position', new THREE.Float32BufferAttribute([cx1+0.1*scale, cy1-0.15*scale, 0.01, cx2-0.2*scale, cy1-0.15*scale, 0.01], 3));
+        group.add(new THREE.Line(accent, mat));
+      }
+
+      return group;
+    }
+
+    for (let i = 0; i < wireframeCount; i++) {
+      const scale = 0.6 + Math.random() * 0.8;
+      const wf = buildWireframe(scale);
+      wf.position.set(
+        (Math.random() - 0.5) * 30,
+        (Math.random() - 0.5) * 16,
+        -10 - Math.random() * 20
+      );
+      wf.rotation.y = (Math.random() - 0.5) * 0.6;
+      wf.rotation.x = (Math.random() - 0.5) * 0.3;
+      wf.userData = {
+        vy: (Math.random() - 0.5) * 0.008,
+        vr: (Math.random() - 0.5) * 0.002,
+        baseY: wf.position.y,
+        phase: Math.random() * Math.PI * 2
+      };
+      scene.add(wf);
+      wireframes.push(wf);
+    }
+
+    // Grid floor for depth
+    const gridHelper = new THREE.GridHelper(60, 40, 0xff3d00, 0x1a1a1a);
+    gridHelper.material.transparent = true;
+    gridHelper.material.opacity = 0.08;
+    gridHelper.position.y = -9;
+    gridHelper.rotation.x = 0.05;
+    scene.add(gridHelper);
+
+    // Glowing orbs (data points flowing)
+    const orbs = [];
+    for (let i = 0; i < 25; i++) {
+      const orbGeo = new THREE.SphereGeometry(0.08, 12, 12);
+      const orbMat = new THREE.MeshBasicMaterial({ color: 0xff3d00, transparent: true, opacity: 0.8 });
+      const orb = new THREE.Mesh(orbGeo, orbMat);
+      orb.position.set(
+        (Math.random() - 0.5) * 40,
+        (Math.random() - 0.5) * 20,
+        -Math.random() * 25
+      );
+      orb.userData = {
+        speed: 0.02 + Math.random() * 0.04,
+        dir: Math.random() < 0.5 ? 1 : -1
+      };
+      scene.add(orb);
+      orbs.push(orb);
+    }
+
+    const mouse = { x: 0, y: 0 };
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = (e.clientX / window.innerWidth - 0.5) * 2;
+      mouse.y = -(e.clientY / window.innerHeight - 0.5) * 2;
+    });
+
+    let t = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      t += 0.01;
+
+      wireframes.forEach(wf => {
+        wf.position.y = wf.userData.baseY + Math.sin(t + wf.userData.phase) * 0.5;
+        wf.rotation.y += wf.userData.vr;
+        wf.position.z += 0.02;
+        if (wf.position.z > 15) {
+          wf.position.z = -30;
+          wf.position.x = (Math.random() - 0.5) * 30;
+          wf.userData.baseY = (Math.random() - 0.5) * 16;
+        }
+      });
+
+      orbs.forEach(orb => {
+        orb.position.x += orb.userData.speed * orb.userData.dir;
+        if (Math.abs(orb.position.x) > 22) orb.userData.dir *= -1;
+        orb.material.opacity = 0.5 + Math.sin(t * 3 + orb.position.x) * 0.4;
+      });
+
+      camera.position.x += (mouse.x * 2 - camera.position.x) * 0.03;
+      camera.position.y += (mouse.y * 1.5 - camera.position.y) * 0.03;
+      camera.lookAt(0, 0, 0);
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  })();
+
+  // ========== HERO RIGHT: Browser + phone with rotating sectors ==========
+  (() => {
+    const canvas = document.getElementById('device-canvas');
+    if (!canvas) return;
+    const scene = new THREE.Scene();
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const camera = new THREE.PerspectiveCamera(40, w/h, 0.1, 100);
+    camera.position.set(0, 0, 10);
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(w, h);
+
+    // Sectors with color palettes
+    const sectors = [
+      { name: 'Hostelería',  bg: '#f5e6d3', accent: '#c8341e', title: '#2d1b0e' },
+      { name: 'Taller',      bg: '#1a2332', accent: '#ff6b00', title: '#ffffff' },
+      { name: 'Peluquería',  bg: '#f0e6ef', accent: '#8b3a8f', title: '#2d1b2e' },
+      { name: 'Gestoría',    bg: '#ffffff', accent: '#003d7a', title: '#0a1929' },
+      { name: 'Clínica',     bg: '#eaf4f4', accent: '#00a896', title: '#023047' }
+    ];
+
+    // ====== Canvas texture renderer for device screens ======
+    function makeScreenTexture(sector, phase) {
+      const c = document.createElement('canvas');
+      c.width = 800; c.height = 500;
+      const ctx = c.getContext('2d');
+      // bg
+      ctx.fillStyle = sector.bg;
+      ctx.fillRect(0, 0, 800, 500);
+
+      // Header bar
+      ctx.fillStyle = sector.title;
+      ctx.globalAlpha = 0.05;
+      ctx.fillRect(0, 0, 800, 50);
+      ctx.globalAlpha = 1;
+      // Logo circle
+      ctx.fillStyle = sector.accent;
+      ctx.beginPath(); ctx.arc(40, 25, 10, 0, Math.PI*2); ctx.fill();
+      // Nav items
+      ctx.fillStyle = sector.title;
+      ctx.globalAlpha = 0.3;
+      for (let i = 0; i < 4; i++) ctx.fillRect(600 + i*40, 20, 25, 10);
+      ctx.globalAlpha = 1;
+
+      // Hero section with animated reveal
+      const reveal = Math.min(1, phase * 2);
+      ctx.fillStyle = sector.accent;
+      ctx.globalAlpha = 0.12 * reveal;
+      ctx.fillRect(0, 60, 800, 200);
+      ctx.globalAlpha = 1;
+
+      // Title text (bars)
+      ctx.fillStyle = sector.title;
+      ctx.fillRect(60, 100, 500 * reveal, 30);
+      ctx.fillRect(60, 145, 380 * reveal, 30);
+
+      // Subtitle
+      ctx.globalAlpha = 0.5;
+      ctx.fillRect(60, 195, 300 * reveal, 12);
+      ctx.fillRect(60, 215, 260 * reveal, 12);
+      ctx.globalAlpha = 1;
+
+      // CTA button
+      if (phase > 0.5) {
+        ctx.fillStyle = sector.accent;
+        ctx.fillRect(60, 250, 140, 40);
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(75, 265, 80, 10);
+      }
+
+      // Cards grid (3 cards)
+      const cardY = 310;
+      for (let i = 0; i < 3; i++) {
+        const cardX = 60 + i * 230;
+        const cardReveal = Math.max(0, Math.min(1, (phase - 0.4 - i*0.1) * 3));
+        ctx.globalAlpha = cardReveal;
+        ctx.fillStyle = sector.accent;
+        ctx.globalAlpha = 0.08 * cardReveal;
+        ctx.fillRect(cardX, cardY, 210, 150);
+        ctx.globalAlpha = cardReveal;
+        // image placeholder
+        ctx.fillStyle = sector.accent;
+        ctx.fillRect(cardX + 15, cardY + 15, 180, 70);
+        // text lines
+        ctx.fillStyle = sector.title;
+        ctx.globalAlpha = 0.8 * cardReveal;
+        ctx.fillRect(cardX + 15, cardY + 100, 150, 10);
+        ctx.globalAlpha = 0.4 * cardReveal;
+        ctx.fillRect(cardX + 15, cardY + 118, 120, 8);
+        ctx.fillRect(cardX + 15, cardY + 132, 100, 8);
+      }
+      ctx.globalAlpha = 1;
+
+      // Sector label bottom-left
+      ctx.fillStyle = sector.accent;
+      ctx.font = 'bold 16px Inter';
+      ctx.fillText(sector.name.toUpperCase(), 60, 480);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    // ====== BROWSER (desktop) ======
+    const browser = new THREE.Group();
+
+    // Browser frame
+    const frameGeo = new THREE.BoxGeometry(5.2, 3.4, 0.12);
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x0f0f0f, roughness: 0.4, metalness: 0.7 });
+    const frame = new THREE.Mesh(frameGeo, frameMat);
+    browser.add(frame);
+
+    // Browser top bar
+    const barGeo = new THREE.PlaneGeometry(5, 0.28);
+    const barMat = new THREE.MeshBasicMaterial({ color: 0x1a1a1a });
+    const bar = new THREE.Mesh(barGeo, barMat);
+    bar.position.set(0, 1.51, 0.07);
+    browser.add(bar);
+
+    // Traffic lights
+    const lightColors = [0xff5f57, 0xfebc2e, 0x28c840];
+    lightColors.forEach((color, i) => {
+      const dotGeo = new THREE.CircleGeometry(0.06, 16);
+      const dotMat = new THREE.MeshBasicMaterial({ color });
+      const dot = new THREE.Mesh(dotGeo, dotMat);
+      dot.position.set(-2.3 + i * 0.18, 1.51, 0.08);
+      browser.add(dot);
+    });
+
+    // URL bar
+    const urlGeo = new THREE.PlaneGeometry(3, 0.16);
+    const urlMat = new THREE.MeshBasicMaterial({ color: 0x2a2a2a });
+    const url = new THREE.Mesh(urlGeo, urlMat);
+    url.position.set(0.2, 1.51, 0.08);
+    browser.add(url);
+
+    // Screen content (dynamic texture)
+    let screenTexture = makeScreenTexture(sectors[0], 1);
+    const screenGeo = new THREE.PlaneGeometry(4.95, 3);
+    const screenMat = new THREE.MeshBasicMaterial({ map: screenTexture });
+    const screen = new THREE.Mesh(screenGeo, screenMat);
+    screen.position.set(0, -0.14, 0.07);
+    browser.add(screen);
+
+    browser.position.set(-0.8, 0.3, 0);
+    browser.rotation.y = 0.25;
+    browser.rotation.x = -0.08;
+    scene.add(browser);
+
+    // ====== PHONE ======
+    const phone = new THREE.Group();
+
+    const phoneFrameGeo = new THREE.BoxGeometry(1.2, 2.5, 0.12);
+    const phoneFrameMat = new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.3, metalness: 0.85 });
+    const phoneFrame = new THREE.Mesh(phoneFrameGeo, phoneFrameMat);
+    phone.add(phoneFrame);
+
+    // Phone screen
+    let phoneTexture = makeScreenTexture(sectors[0], 1);
+    const phoneScreenGeo = new THREE.PlaneGeometry(1.05, 2.3);
+    const phoneScreenMat = new THREE.MeshBasicMaterial({ map: phoneTexture });
+    const phoneScreen = new THREE.Mesh(phoneScreenGeo, phoneScreenMat);
+    phoneScreen.position.z = 0.07;
+    phone.add(phoneScreen);
+
+    // Notch
+    const notchGeo = new THREE.PlaneGeometry(0.4, 0.08);
+    const notchMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+    const notch = new THREE.Mesh(notchGeo, notchMat);
+    notch.position.set(0, 1.13, 0.08);
+    phone.add(notch);
+
+    phone.position.set(2.1, -0.4, 0.8);
+    phone.rotation.y = -0.35;
+    phone.rotation.x = -0.05;
+    phone.rotation.z = 0.08;
+    scene.add(phone);
+
+    // ====== Floating UI chips ======
+    const chips = [];
+    const chipTexts = ['<header/>', '<hero/>', '<cta/>', '<cards/>', '<footer/>'];
+    chipTexts.forEach((text, i) => {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 64;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = 'rgba(255, 61, 0, 0.9)';
+      ctx.fillRect(0, 0, 256, 64);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 28px "Space Grotesk", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 128, 32);
+      const tex = new THREE.CanvasTexture(c);
+      const chipGeo = new THREE.PlaneGeometry(0.9, 0.22);
+      const chipMat = new THREE.MeshBasicMaterial({ map: tex, transparent: true });
+      const chip = new THREE.Mesh(chipGeo, chipMat);
+      chip.userData = {
+        baseX: (Math.random() - 0.5) * 5,
+        baseY: (Math.random() - 0.5) * 3,
+        baseZ: 1 + Math.random() * 1.5,
+        phase: i * 1.2,
+        speed: 0.4 + Math.random() * 0.4
+      };
+      chip.position.set(chip.userData.baseX, chip.userData.baseY, chip.userData.baseZ);
+      scene.add(chip);
+      chips.push(chip);
+    });
+
+    // Glow plane
+    const glowGeo = new THREE.PlaneGeometry(14, 14);
+    const glowMat = new THREE.MeshBasicMaterial({ color: 0xff3d00, transparent: true, opacity: 0.06 });
+    const glow = new THREE.Mesh(glowGeo, glowMat);
+    glow.position.z = -3;
+    scene.add(glow);
+
+    // Lights
+    scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+    const dir = new THREE.DirectionalLight(0xff6b3d, 1.2);
+    dir.position.set(5, 5, 5);
+    scene.add(dir);
+    const dir2 = new THREE.DirectionalLight(0xffffff, 0.7);
+    dir2.position.set(-5, -3, 3);
+    scene.add(dir2);
+
+    // Sector rotation state
+    let currentSector = 0;
+    let sectorPhase = 0;
+    const sectorDuration = 3.5; // seconds per sector
+
+    let t = 0;
+    let last = performance.now();
+    function animate() {
+      requestAnimationFrame(animate);
+      const now = performance.now();
+      const dt = (now - last) / 1000;
+      last = now;
+      t += dt;
+
+      // Sector transition
+      sectorPhase += dt / sectorDuration;
+      if (sectorPhase >= 1) {
+        sectorPhase = 0;
+        currentSector = (currentSector + 1) % sectors.length;
+      }
+
+      // Update textures during reveal (first 70% of phase)
+      const buildPhase = Math.min(1, sectorPhase * 1.4);
+      const sector = sectors[currentSector];
+      const newTex = makeScreenTexture(sector, buildPhase);
+      screen.material.map.dispose();
+      screen.material.map = newTex;
+      screen.material.needsUpdate = true;
+
+      phoneScreen.material.map.dispose();
+      phoneScreen.material.map = newTex;
+      phoneScreen.material.needsUpdate = true;
+
+      // Float devices
+      browser.position.y = 0.3 + Math.sin(t * 0.8) * 0.1;
+      browser.rotation.y = 0.25 + Math.sin(t * 0.5) * 0.05;
+      phone.position.y = -0.4 + Math.sin(t * 0.8 + 1) * 0.12;
+      phone.rotation.y = -0.35 + Math.sin(t * 0.5 + 0.5) * 0.05;
+
+      // Animate chips
+      chips.forEach((chip, i) => {
+        chip.position.x = chip.userData.baseX + Math.sin(t * chip.userData.speed + chip.userData.phase) * 0.3;
+        chip.position.y = chip.userData.baseY + Math.cos(t * chip.userData.speed * 0.8 + chip.userData.phase) * 0.4;
+        chip.rotation.z = Math.sin(t * 0.5 + chip.userData.phase) * 0.1;
+        chip.material.opacity = 0.5 + Math.sin(t + i) * 0.3;
+      });
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    const resize = () => {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      camera.aspect = w/h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    };
+    window.addEventListener('resize', resize);
+  })();
+
+  // ========== CTA BACKGROUND ==========
+  (() => {
+    const canvas = document.getElementById('cta-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let w, h, particles;
+    function resize() {
+      w = canvas.width = canvas.offsetWidth;
+      h = canvas.height = canvas.offsetHeight;
+      particles = Array.from({length: 60}, () => ({
+        x: Math.random()*w, y: Math.random()*h,
+        vx: (Math.random()-0.5)*0.3, vy: (Math.random()-0.5)*0.3,
+        r: Math.random()*2 + 1
+      }));
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    function draw() {
+      requestAnimationFrame(draw);
+      ctx.clearRect(0, 0, w, h);
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > w) p.vx *= -1;
+        if (p.y < 0 || p.y > h) p.vy *= -1;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(255, 61, 0, ${0.4 + Math.sin(Date.now()*0.001 + p.x)*0.3})`;
+        ctx.fill();
+      });
+    }
+    draw();
+  })();
+
+  // Reveal on scroll
+  gsap.utils.toArray('.reveal').forEach(el => {
+    gsap.to(el, {
+      opacity: 1,
+      y: 0,
+      duration: 1,
+      ease: 'power3.out',
+      scrollTrigger: { trigger: el, start: 'top 88%', once: true }
+    });
+  });
+
+  // Hero entrance
+  gsap.timeline()
+    .to('.hero-left .reveal', { opacity: 1, y: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out', delay: 0.2 })
+    .fromTo('.float-card', { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.8, stagger: 0.2, ease: 'back.out(1.5)' }, '-=0.4');
+
+  // Counters
+  gsap.utils.toArray('.stat-num').forEach(el => {
+    const target = parseInt(el.dataset.count, 10);
+    const suffix = el.querySelector('.suffix').textContent;
+    const obj = { v: 0 };
+    ScrollTrigger.create({
+      trigger: el,
+      start: 'top 85%',
+      onEnter: () => gsap.to(obj, {
+        v: target,
+        duration: 2,
+        ease: 'power2.out',
+        onUpdate: () => {
+          el.innerHTML = Math.floor(obj.v) + `<span class="suffix">${suffix}</span>`;
+        }
+      })
+    });
+  });
+
+  // Sector card spotlight
+  document.querySelectorAll('.sector-card').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+      card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    });
+  });
+
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', (e) => {
+      const tgt = document.querySelector(a.getAttribute('href'));
+      if (tgt) { e.preventDefault(); tgt.scrollIntoView({ behavior: 'smooth' }); }
+    });
+  });
+</script>
+
+</body>
+</html>
